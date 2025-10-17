@@ -1,0 +1,149 @@
+@startuml
+class Player{
+-namePlayter:String 
+}
+
+class ScoreAndTurn{
+  -score:int
+  -currentTurn:int
+  +ScoreAndTurn()
+  +getScore():int
+  +getCurrentTurn():int
+  +setScore(i:int):void
+  +setCurrentTurn(i:int):void
+}
+
+class Game{
+-nbPlainAndWaterTile:int
+
+
++setAnimalsPlaced(i:int):void
++conditionEndGame():boolean
+}
+
+class GameMap{
+-nameOfMap:String
+-nbAnimalsPlaced:int
+-nbAnimalsAvailable:Map<Animal,int>
++getNameOfMap():String
++getAnimalsPlaced():int
++getAnimalAvalable():Map<Animal,int>
++setAnimalsPlaced(i:int):void
++setAnimalsAvailable(a:Animal,i:int):void
+}
+
+class GameMapDTO{
+-nameOfMap:String
++getNameOfMap():String
+}
+
+
+interface Tile{
+{abstract}+getNameTile():String
+}
+
+abstract class Animal{
+-nameOfTitle: String
+-base_point:int
+-points_near_tree:int 
+-points_near_plain:int 
+-points_near_water:int 
+-points_near_fish:int 
+-points_near_fox:int
+-points_near_bear:int
+-radius:int
++getNameTile():String
+{abstract}+getRuleCaculatePoints():Map<Tile,int>
+
+
+}
+ class Fox{
+-base_point: int =5
+-points_near_tree:int =0
+-points_near_plain:int =7
+-points_near_water:int =0
+-points_near_fish:int =0
+-points_near_fox:int=-2
+-points_near_bear:int=0
+-radius:int=1
++getRuleCaculatePoints():Map<Tile,int>
+
+}
+ class Bear{
+-base_point: int =6
+-points_near_tree:int =4
+-points_near_plain:int =0
+-points_near_water:int =0
+-points_near_fish:int =7
+-points_near_fox:int=-2
+-points_near_bear:int=-5
+-radius:int=2
++getRuleCaculatePoints():Map<Tile,int>
+
+}
+ class Fish{
+-base_point: int =8
+-points_near_tree:int =0
+-points_near_plain:int =7
+-points_near_water:int =0
+-points_near_fish:int =0
+-points_near_fox:int=-2
+-points_near_bear:int=0
+-radius:int=1
++getRuleCaculatePoints():Map<Tile,int>
+}
+
+
+class GameService{
+-gameOver:signal<boolean>
++setInitalCondition();
++start_game(name:String,mapNumber:int)
++undo()
++redo()
++placeAnimal_updateScoreAndTurn(a:Animal,position:int)
+}
+
+class placeAnimal_updateScoreAndTurn_Command{
+-animal:Animal
+-position:int
++placeAnimal_updateScoreAndTurn_Command(a:Animal,position:int)
++execution()
++undo()
++redo()
+}
+
+interface UndoableCommand{}
+
+class PlayerService{
++setName(name:String):void
++getName():String
+}
+class MapService{
++loadMap(i:int)
++getListMap():List<GameMapDTO>
+}
+
+'--- Relations ---'
+Game *--"1" GameMap : -currentMap 
+Game *-- "1"Player :-currentPlayer
+Game *-- "1"ScoreAndTurn :-currentScoreAndTurn
+GameMap *-- "64" Tile: -listTile
+Terrain <|-- Tree
+Terrain <|-- Water
+Terrain <|-- Plain
+Tile<|--Terrain
+Animal <|-- Fox
+Animal <|-- Bear
+Animal <|-- Fish
+Tile<|--Animal
+GameService ---"1" Game: -game
+GameService ---"1" PlayerService: -ps
+GameService ---"1" MapService: -ms
+UndoableCommand <|-- placeAnimal_updateScoreAndTurn_Command
+GameService ---"1" UndoableCommand: -cmd
+
+
+
+}
+@enduml
+
