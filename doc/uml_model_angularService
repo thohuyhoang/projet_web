@@ -121,6 +121,7 @@ class PlayerService{
 class MapService{
 +loadMap(i:int)
 +getListMap():List<GameMapDTO>
++saveMap(nameMap:String)
 }
 
 '--- Relations ---'
