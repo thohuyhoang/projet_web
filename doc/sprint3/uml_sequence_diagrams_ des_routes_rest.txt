@@ -1,0 +1,76 @@
+route rest REST POST "api/v1/map"
+@startuml
+participant FrontEnd order 1
+participant "mapController:MapController" as C order 2
+participant "mapService:MapService" as S order 3
+participant "mapRepository:MapRepository" as R order 4
+FrontEnd-> C: Request REST POST "api/v1/map"
+C->S: mapService.ajouterMap(Map:map)
+S->R: mapRepository.save(Map:map)
+
+alt add map sucessful
+    R-->S: MapDTO map
+    S-->C: MapDTO map
+    C-->FrontEnd:JSON(MapDTO) +HTTP 201 Created
+else add map unsucessful
+    R-->S: 
+    S-->C: 
+    C --> FrontEnd : HTTP 404 Not Found
+end
+
+@enduml
+
+route rest REST GET "api/v1/mapList"
+@startuml
+participant FrontEnd order 1
+participant "mapController:MapController" as C order 2
+participant "mapService:MapService" as S order 3
+participant "mapRepository:MapRepository" as R order 4
+FrontEnd-> C: Request REST GET "api/v1/mapList"
+C->S: mapService.montrerAllMaps()
+S->R: mapRepository.findAll()
+
+alt add map sucessful
+    R-->S: List<MapDTO> listMap
+    S-->C: List<MapDTO> listMap
+    C-->FrontEnd: JSON(List<MapDTO>)+HTTP 200 OK
+else add map unsucessful
+    R-->S: 
+    S-->C: 
+    C --> FrontEnd : HTTP 404 Not Found
+end
+
+@enduml
+
+route rest REST GET "api/v1/map/{id}"
+@startuml
+participant FrontEnd order 1
+participant "mapController:MapController" as C order 2
+participant "mapService:MapService" as S order 3
+participant "mapRepository:MapRepository" as R order 4
+FrontEnd-> C: Request REST GET "api/v1/map/{id}"
+C->S: mapService.loadMap(Long: id)
+S->R: mapRepository.findById(Long: id)
+
+alt add map sucessful
+    R-->S: Map map
+    S-->C: Map map
+    C-->FrontEnd: JSON(Map)+HTTP 200 OK
+else add map unsucessful
+    R-->S: 
+    S-->C: 
+    C --> FrontEnd : HTTP 404 Not Found
+end
+
+@enduml
+
+
+
+
+
+
+
+
+
+
+

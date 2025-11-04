@@ -1,0 +1,40 @@
+@startuml
+class MapController <<RestController>> {
+  + addMap(Map: map): MapDTO  {path="api/v1/map", method="POST", param="@RequestBody"}
+  + displayAllMaps(): List<MapDTO> {path="api/v1/mapList", method="GET"}
+  + loadMap(Long: id): Map {path="api/v1/map/{id}", method="GET",param="@PathVariable"}
+    
+}
+class MapService <<RestService>> {
+  + ajouterMap(Map: map) :MapDTO
+  + montrerAllMaps(): List<MapDTO>
+  + loadMap(Long: id): Map
+}
+
+interface MapRepository <<CrudRepository>> {
+}
+
+class Map{
+ -id:Long
+ -nameOfMap:String
+ -listTile:List<Tile>
+}
+
+class Tile{
+  -nameOfTile: String
+} 
+
+class MapDTO{
+  -id :Long
+  -nameOfMap:String
+}
+
+
+
+'--- Relations ---'
+MapController *--"1" MapService : -mapService 
+
+MapService *-- "1" MapRepository: -mapRepository
+}
+@enduml
+

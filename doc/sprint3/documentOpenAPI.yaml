@@ -1,0 +1,115 @@
+openapi: 3.0.3
+info:
+  title: Map API
+  description: API REST permettant de gérer des cartes (`Map`) dans la base de données.
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Serveur local de développement
+
+paths:
+  /map:
+    post:
+      summary: Ajouter une nouvelle carte
+      description: Crée une nouvelle carte (`Map`) dans la base de données.
+      operationId: addMap
+      tags:
+        - Map
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Map'
+      responses:
+        "201":
+          description: Carte créée avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MapDTO'
+        "400":
+          description: Requête invalide (ex. données manquantes ou incorrectes)
+        "404":
+          description: Erreur lors de la création de la carte
+
+  /mapList:
+    get:
+      summary: Afficher toutes les cartes
+      description: Retourne la liste complète des cartes enregistrées.
+      operationId: displayAllMaps
+      tags:
+        - Map
+      responses:
+        "200":
+          description: Liste des cartes renvoyée avec succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MapDTO'
+        "404":
+          description: Aucune carte trouvée
+
+  /map/{id}:
+    get:
+      summary: Charger une carte par son identifiant
+      description: Retourne la carte correspondant à l'identifiant fourni.
+      operationId: loadMap
+      tags:
+        - Map
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identifiant unique de la carte
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Carte trouvée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Map'
+        "404":
+          description: Carte non trouvée
+
+components:
+  schemas:
+    Map:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        nameOfMap:
+          type: string
+          example: "Map1"
+        listTile:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tile'
+
+    Tile:
+      type: object
+      properties:
+        nameOfTile:
+          type: string
+          example: "Bear"
+
+    MapDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        nameOfMap:
+          type: string
+          example: "Map1"
+
