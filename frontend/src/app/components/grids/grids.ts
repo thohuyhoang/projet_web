@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-
+import { GameService } from '../../service/game-service';
 @Component({
   selector: 'app-grids',
   imports: [],
@@ -8,24 +8,9 @@ import { Component } from '@angular/core';
 })
 export class Grids {
   grids: string[] = [];
+  constructor(private gameService: GameService) {}
 
   ngOnInit() {
-    const total = 64;
-    const treeCount = 8;
-    const waterCount = 10;
-
-    this.grids = Array(total).fill('plain.svg');
-
-    // Ajout aléatoire des arbres
-    for (let i = 0; i < treeCount; i++) {
-      let idx = Math.floor(Math.random() * total);
-      this.grids[idx] = 'tree.svg';
-    }
-
-    // Ajout aléatoire des cases d’eau
-    for (let i = 0; i < waterCount; i++) {
-      let idx = Math.floor(Math.random() * total);
-      this.grids[idx] = 'water.svg';
-    }
+    this.grids=this.gameService.loadMap();
   }
 }
