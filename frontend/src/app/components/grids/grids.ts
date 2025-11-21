@@ -8,9 +8,12 @@ import { GameService } from '../../service/game-service';
 })
 export class Grids {
   grids: string[] = [];
+  ScoreAndTurn :number[]=[];
   constructor(private gameService: GameService) {}
 
   ngOnInit() {
     this.grids=this.gameService.loadMap();
+    this.ScoreAndTurn=this.gameService.getScoreAndTurn();
   }
+  
 }

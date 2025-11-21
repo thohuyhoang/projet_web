@@ -1,7 +1,17 @@
-<div class="map">
-    @for (grid of grids; track $index; let i = $index) {
-    <img class='tile' [src]='grid' draggable="false"
-    [attr.data-i]=i /> 
-    }
+<div class="game-container">
+    <div class="info-panel">
+        <div class="score">
+        Score: <br>
+        <span>{{ ScoreAndTurn[0] }} / 10</span> 
+        </div>
+        <div class="turn">
+        Turn #{{ ScoreAndTurn[1] }}
+        </div>
+    </div>
+    <div class="map">
+        @for (grid of grids; track $index; let i = $index) {
+        <img class='tile' [src]='grid' draggable="false"
+        [attr.data-i]=i /> 
+        }
+    </div>
 </div>
-

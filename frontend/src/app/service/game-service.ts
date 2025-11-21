@@ -11,4 +11,7 @@ export class GameService {
   public loadMap():string[]{
     return this.g.getCurrentMap().getListFakeTitle();
   }
+  public getScoreAndTurn():number[]{
+    return this.g.getCurrentScoreAndTurn();
+  }
 }

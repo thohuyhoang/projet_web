@@ -70,4 +70,5 @@ export class GameMap {
     public getListFakeTitle(): string[]{
         return this.listFakeTile;
     }
+    
 }

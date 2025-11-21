@@ -26,4 +26,32 @@ div {
         transform: rotateZ(-45deg) rotateY(-60deg) scale(1.6);
         clip-path: polygon(50px 0, 0 25px, 0 32px, 50px 58px, 100px 33px, 100px 25px, 50px 0);
         opacity: 0.5; 
-        } 
+    } 
+    .info-panel {
+  position: absolute; /* Floats above the map */
+  top: 20px;          /* Distance from top */
+  left: 20px;         /* Distance from left */
+  z-index: 10;        /* Ensures it is ABOVE the tiles */
+
+  /* Shape and Size */
+  width: 120px;
+  height: 120px;
+  border-radius: 50%; /* Makes it a perfect circle */
+  
+  /* Visual Style */
+  background-color: #f0f0f0; /* Light grey background */
+  border: 6px solid #d3d3d3; /* The grey ring border */
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.2); /* Drop shadow */
+
+  /* Text Alignment */
+  display: flex;
+  flex-direction: column; /* Stack Score and Turn vertically */
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  
+  /* Font Styling (to match the "fun" look) */
+  font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+  font-weight: bold;
+  color: #333;
+}
