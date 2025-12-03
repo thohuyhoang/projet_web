@@ -1,4 +1,5 @@
 import { Tile } from "./tile";
+import { Terrain } from "./terrain";
 
 export abstract class Animal implements Tile {
     protected base_point !: number;
@@ -9,6 +10,13 @@ export abstract class Animal implements Tile {
     protected points_near_fox !: number;
     protected points_near_bear !: number;
     protected radius !: number;
-    abstract getRuleCalculatePoints() : Map<string,number>;
+    abstract getRuleCalculatePoints() : Map<typeof Animal |typeof Terrain,number>;
+    
+    getBasePoint (): number{
+        return this.base_point;
+    };
+    getRadius (): number{
+        return this.base_point;
+    };
     
 }
