@@ -10,30 +10,18 @@
     </div>
     <div class="map">
         @for (grid of grids; track $index; let i = $index) {
-        <img class='tile' [src]='grid' draggable="false"
+        <img #bin class='tile' [src]='grid' draggable="false"
         [attr.data-i]=i /> 
         }
     </div>
-    <div class="deck-container">
     
-    @for (entry of NumberAnimalsAvailable | keyvalue; track $index) {
-
-        <div class="animal-card">
-            
-            <span class="count-badge">{{ entry.value }}</span>
-            @if (entry.key.name.toLowerCase()=="_fox"){
-                <img [src]='"fox"+".svg"' />
-            }
-            @if (entry.key.name.toLowerCase()=="_bear"){
-                <img [src]='"bear"+".svg"' />
-            }
-            @if (entry.key.name.toLowerCase()=="_fish"){
-                <img [src]='"fish"+".svg"' />
-            }
-            
-
-        </div>
-
-    }
+    <div class="deck-container">
+        @for (img of images; track $index) {
+            <div class="animal-card">
+                <span class="count-badge">{{ getAnimalQuantity(img) }}</span>
+                <img [src]="img" #deckImg alt="Animal card" /> 
+            </div>
+        }
     </div>
+
 </div>
