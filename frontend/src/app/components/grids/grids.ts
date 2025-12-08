@@ -2,6 +2,9 @@ import { Component, ElementRef, AfterViewInit, ViewChildren, QueryList } from '@
 import { GameService } from '../../service/game-service';
 import { Animal } from '../../model/animal';
 import { Bindings, UndoHistoryBase, CommandBase } from 'interacto';
+import { Bear } from '../../model/bear';
+import { Fish } from '../../model/fish';
+import { Fox } from '../../model/fox';
 @Component({
   selector: 'app-grids',
   templateUrl: './grids.html',
@@ -53,7 +56,7 @@ export class Grids implements AfterViewInit{
 
         this.pic.style.position = 'relative';
         this.pic.style.zIndex = '999';
-        this.pic.style.pointerEvents = 'none'; 
+        this.pic.style.pointerEvents = 'auto'; 
       })
       .then((c, i) => { 
         this.pic.style.left = `${i.diffClientX}px`;
@@ -127,16 +130,64 @@ export class PlaceAnimalCommand extends CommandBase {
       // Get the filename of the animal we dragged (e.g., 'fox.svg')
       const animalImage = this.component.images[this.component.sourceIndex];
       
-      // Update the specific grid slot
-      this.component.grids[this.targetTileIndex] = animalImage;
-      
       // Optional: If you want to decrease the count of animals in the deck
       // You would update your NumberAnimalsAvailable map here.
+      let numberOfBear  = this.component.NumberAnimalsAvailable.get(Bear) ||  0;
+      let numberOfFox  = this.component.NumberAnimalsAvailable.get(Fox) || 0
+      let numberOfFish  = this.component.NumberAnimalsAvailable.get(Fish) || 0
+      if(animalImage == 'bear.svg'){
+        this.component.NumberAnimalsAvailable.set(Bear,numberOfBear-1)
+      }if(animalImage == 'fox.svg'){
+        this.component.NumberAnimalsAvailable.set(Fox,numberOfFox-1)
+      }if(animalImage == 'fish.svg'){
+        this.component.NumberAnimalsAvailable.set(Fish,numberOfFish-1)
+      }
+
+      // Update the specific grid slot
+      this.component.grids[this.targetTileIndex] = animalImage;
+      const pic = this.component.pic;
+      
+      if (pic) {
+          pic.style.left = this.component.mementoX;
+          pic.style.top = this.component.mementoY;
+          pic.style.position = this.component.mementoCSSPosition;
+          
+      }
+      
     }
   }
 
   public override canExecute(): boolean {
-    // Only execute if we are inside a valid tile
-    return this.inside && this.targetTileIndex !== -1;
+    // 1. First, checks if the drop location is valid (basic rule)
+    if (!this.inside || this.targetTileIndex === -1) {
+      return false;
+    }
+
+    // 2. Identify which animal is currently being dragged
+    const animalImage = this.component.images[this.component.sourceIndex];
+    let tileImage = this.component.grids[this.targetTileIndex]
+    let availableCount = 0;
+
+    // 3. Retrieve the specific count based on the image filename
+    // We use the same keys (Bear, Fox, Fish) as in your execution method
+    if (animalImage === 'bear.svg') {
+      if(tileImage!=='plain.svg'){
+        return false;
+      }
+      availableCount = this.component.NumberAnimalsAvailable.get(Bear) || 0;
+    } else if (animalImage === 'fox.svg') {
+      if(tileImage!=='plain.svg'){
+        return false;
+      }
+      availableCount = this.component.NumberAnimalsAvailable.get(Fox) || 0;
+    } else if (animalImage === 'fish.svg') {
+      if(tileImage!=='water.svg'){
+        return false;
+      }
+      availableCount = this.component.NumberAnimalsAvailable.get(Fish) || 0;
+    }
+
+    // 4. The command can only execute if we have stock (> 0)
+    return availableCount > 0;
   }
 }

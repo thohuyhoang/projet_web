@@ -14,9 +14,9 @@ export class GameMap {
         this.nameOfMap = name;
         this.nbAnimalsPlaced = 0;
         this.nbAnimalsAvailable = new Map()
-        this.nbAnimalsAvailable.set(Fox,0)
-        this.nbAnimalsAvailable.set(Bear,1)
-        this.nbAnimalsAvailable.set(Fish,0)
+        this.nbAnimalsAvailable.set(Fox,10)
+        this.nbAnimalsAvailable.set(Bear,10)
+        this.nbAnimalsAvailable.set(Fish,10)
         //this.nbPlainAndWaterTitle
         const total = 64;
         const treeCount = 8;
