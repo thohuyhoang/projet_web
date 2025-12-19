@@ -10,8 +10,7 @@
     </div>
     <div class="map">
         @for (grid of grids; track $index; let i = $index) {
-        <img #bin class='tile' [src]='grid' draggable="false"
-        [attr.data-i]=i /> 
+        <img #bin class='tile' [src]='grid' draggable="false"/> 
         }
     </div>
     

@@ -86,7 +86,7 @@ export class Grids implements AfterViewInit{
         this.pic!.style.position = this.mementoCSSPosition;
       })
       .cancel(() => {
-        this.pic.style.left = this.mementoX;
+        this.pic!.style.left = this.mementoX;
         this.pic!.style.top = this.mementoY;
         this.pic!.style.position = this.mementoCSSPosition;
       })
