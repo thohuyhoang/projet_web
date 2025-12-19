@@ -13,5 +13,10 @@ export class Game {
     public getCurrentScoreAndTurn(): number[]{
         return [this.currentScoreAndTurn.getScore(),this.currentScoreAndTurn.getCurrentTurn()];
     }
-    
+    public updateCurrentScore(s:number):void{
+        this.currentScoreAndTurn.addScore(s)
+    }
+    public updateCurrentTurn():void{
+        this.currentScoreAndTurn.addCurrentTurn();
+    }
 }

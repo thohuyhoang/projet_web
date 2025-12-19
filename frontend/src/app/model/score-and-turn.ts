@@ -11,10 +11,11 @@ export class ScoreAndTurn {
     public getCurrentTurn():number{
         return this.currentTurn;
     }
-    public setScore(s:number):void{
-        this.score= s;
+    public addScore(s:number):void{
+        this.score+=s;
     }
-    public setCurrentTurn(c:number):void{
-        this.currentTurn=c;
+    public addCurrentTurn():void{
+        this.currentTurn+=1;
     }
+    
 }

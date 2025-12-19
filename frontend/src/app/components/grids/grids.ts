@@ -42,10 +42,9 @@ export class Grids implements AfterViewInit{
 
     this.bindings.dndBinder(true)
       .on(window.document.body)
-      .toProduce(() => new PlaceAnimalCommand(this)) // Update class name here
+      .toProduce(() => new PlaceAnimalCommand(this,this.gameService)) 
       .when(i => i.src.target instanceof HTMLImageElement)
       .first((_, i) => {
-        // ... (Same initialization code as before) ...
         this.pic = (i.src.target as HTMLImageElement);
         const filename = this.pic.getAttribute('src'); 
         this.sourceIndex = this.images.findIndex(img => img === filename);
@@ -64,14 +63,12 @@ export class Grids implements AfterViewInit{
 
         let droppedOnValidTarget = false;
         
-        // Loop with index ('j') to find which tile we hit
         this.bin.forEach((tile, j) => {
           const rect = tile.nativeElement.getBoundingClientRect();
           
           if (this.insideRectangle(rect, i.tgt.clientX, i.tgt.clientY)) {
               droppedOnValidTarget = true;
               
-              // CRITICAL: Save the index of the map tile we found
               c.targetTileIndex = j;
           }
         });
@@ -80,10 +77,9 @@ export class Grids implements AfterViewInit{
             c.inside = true;
         } else {
             c.inside = false;
-            c.targetTileIndex = -1; // Reset if invalid
+            c.targetTileIndex = -1; 
         }
       })
-      // Resets the position of the image if the command is invalid or cancelled
       .ifCannotExecute(() => {
         this.pic!.style.left = this.mementoX;
         this.pic!.style.top = this.mementoY;
@@ -117,33 +113,31 @@ export class Grids implements AfterViewInit{
 
 export class PlaceAnimalCommand extends CommandBase {
   public inside: boolean = false;
-  // This will store which map tile (0, 1, 2...) was dropped on
   public targetTileIndex: number = -1; 
 
-  constructor(private component: Grids) {
+  constructor(private component: Grids, private gameService: GameService) {
     super();
   }
 
   protected execution(): void {
-    // Logic: Replace the map tile image with the animal image
     if (this.targetTileIndex !== -1) {
-      // Get the filename of the animal we dragged (e.g., 'fox.svg')
       const animalImage = this.component.images[this.component.sourceIndex];
       
-      // Optional: If you want to decrease the count of animals in the deck
-      // You would update your NumberAnimalsAvailable map here.
       let numberOfBear  = this.component.NumberAnimalsAvailable.get(Bear) ||  0;
       let numberOfFox  = this.component.NumberAnimalsAvailable.get(Fox) || 0
       let numberOfFish  = this.component.NumberAnimalsAvailable.get(Fish) || 0
       if(animalImage == 'bear.svg'){
         this.component.NumberAnimalsAvailable.set(Bear,numberOfBear-1)
+        this.gameService.updateCurrentScoreAndTurn(Bear)
       }if(animalImage == 'fox.svg'){
         this.component.NumberAnimalsAvailable.set(Fox,numberOfFox-1)
+        this.gameService.updateCurrentScoreAndTurn(Fox)
       }if(animalImage == 'fish.svg'){
         this.component.NumberAnimalsAvailable.set(Fish,numberOfFish-1)
+        this.gameService.updateCurrentScoreAndTurn(Fish)
       }
+      this.component.ScoreAndTurn=this.gameService.getScoreAndTurn();
 
-      // Update the specific grid slot
       this.component.grids[this.targetTileIndex] = animalImage;
       const pic = this.component.pic;
       
@@ -158,18 +152,14 @@ export class PlaceAnimalCommand extends CommandBase {
   }
 
   public override canExecute(): boolean {
-    // 1. First, checks if the drop location is valid (basic rule)
     if (!this.inside || this.targetTileIndex === -1) {
       return false;
     }
 
-    // 2. Identify which animal is currently being dragged
     const animalImage = this.component.images[this.component.sourceIndex];
     let tileImage = this.component.grids[this.targetTileIndex]
     let availableCount = 0;
 
-    // 3. Retrieve the specific count based on the image filename
-    // We use the same keys (Bear, Fox, Fish) as in your execution method
     if (animalImage === 'bear.svg') {
       if(tileImage!=='plain.svg'){
         return false;
@@ -187,7 +177,6 @@ export class PlaceAnimalCommand extends CommandBase {
       availableCount = this.component.NumberAnimalsAvailable.get(Fish) || 0;
     }
 
-    // 4. The command can only execute if we have stock (> 0)
     return availableCount > 0;
   }
 }
