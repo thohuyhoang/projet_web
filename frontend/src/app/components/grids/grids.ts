@@ -13,6 +13,7 @@ import { Fox } from '../../model/fox';
 export class Grids implements AfterViewInit{
   grids: string[] = [];
   ScoreAndTurn :number[]=[];
+  ScoreLimite : number=0
   NumberAnimalsAvailable:Map<typeof Animal, number>=new Map();
   images = [
     'fox.svg',
@@ -22,9 +23,12 @@ export class Grids implements AfterViewInit{
   constructor(private gameService: GameService, public bindings: Bindings<UndoHistoryBase>) {}
 
   ngOnInit() {
-    this.grids=this.gameService.loadMap();
+    this.gameService.loadMap().then(() => {
+      this.grids = this.gameService.getMap();
+    });
     this.ScoreAndTurn=this.gameService.getScoreAndTurn();
     this.NumberAnimalsAvailable=this.gameService.getNumberOfAnimalsAvailable();
+    this.ScoreLimite=this.gameService.calculeScoreLimite(this.ScoreAndTurn[1])
   }
 
   @ViewChildren('bin')
@@ -128,17 +132,21 @@ export class PlaceAnimalCommand extends CommandBase {
       let numberOfFish  = this.component.NumberAnimalsAvailable.get(Fish) || 0
       if(animalImage == 'bear.svg'){
         this.component.NumberAnimalsAvailable.set(Bear,numberOfBear-1)
-        this.gameService.updateCurrentScoreAndTurn(Bear)
+        this.gameService.updateCurrentScoreAndTurn(Bear,this.targetTileIndex,this.component)
       }if(animalImage == 'fox.svg'){
         this.component.NumberAnimalsAvailable.set(Fox,numberOfFox-1)
-        this.gameService.updateCurrentScoreAndTurn(Fox)
+        this.gameService.updateCurrentScoreAndTurn(Fox,this.targetTileIndex,this.component)
       }if(animalImage == 'fish.svg'){
         this.component.NumberAnimalsAvailable.set(Fish,numberOfFish-1)
-        this.gameService.updateCurrentScoreAndTurn(Fish)
+        this.gameService.updateCurrentScoreAndTurn(Fish,this.targetTileIndex,this.component)
       }
-      this.component.ScoreAndTurn=this.gameService.getScoreAndTurn();
 
       this.component.grids[this.targetTileIndex] = animalImage;
+      
+      //update score, turn and score limit
+      this.component.ScoreAndTurn=this.gameService.getScoreAndTurn();
+      this.component.ScoreLimite=this.gameService.calculeScoreLimite(this.component.ScoreAndTurn[1])
+      
       const pic = this.component.pic;
       
       if (pic) {
@@ -161,12 +169,12 @@ export class PlaceAnimalCommand extends CommandBase {
     let availableCount = 0;
 
     if (animalImage === 'bear.svg') {
-      if(tileImage!=='plain.svg'){
+      if(tileImage!=='plain.svg'&&tileImage!=='tree.svg'){
         return false;
       }
       availableCount = this.component.NumberAnimalsAvailable.get(Bear) || 0;
     } else if (animalImage === 'fox.svg') {
-      if(tileImage!=='plain.svg'){
+      if(tileImage!=='plain.svg'&&tileImage!=='tree.svg'){
         return false;
       }
       availableCount = this.component.NumberAnimalsAvailable.get(Fox) || 0;

@@ -16,7 +16,7 @@ export abstract class Animal implements Tile {
         return this.base_point;
     };
     getRadius (): number{
-        return this.base_point;
+        return this.radius;
     };
     
 }

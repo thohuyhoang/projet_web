@@ -8,10 +8,10 @@ import {Fox} from "./fox"
 export class Fish extends Animal{
     protected override base_point : number = 8;
     protected override points_near_tree : number = 0;
-    protected override points_near_plain : number = 7;
-    protected override points_near_water : number = 0;
-    protected override points_near_fish : number = 0;
-    protected override points_near_fox : number = -2;
+    protected override points_near_plain : number = 0;
+    protected override points_near_water : number = 5;
+    protected override points_near_fish : number = -2;
+    protected override points_near_fox : number = 0;
     protected override points_near_bear : number = 0;
     protected override radius : number = 1;
 
