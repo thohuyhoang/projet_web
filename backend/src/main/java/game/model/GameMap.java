@@ -19,7 +19,7 @@ public class GameMap {
     private long id;
     private String nameOfMap;
     @ElementCollection
-    private List<String> listTitle = new ArrayList<>();; //ignorer l'erreur
+    private List<String> listTile = new ArrayList<>();; //ignorer l'erreur
 
 
 }

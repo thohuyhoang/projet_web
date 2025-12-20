@@ -1,6 +1,6 @@
 package game;
 
-import game.model.GameMap;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 

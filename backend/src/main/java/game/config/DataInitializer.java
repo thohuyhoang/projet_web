@@ -25,7 +25,7 @@ public class DataInitializer {
                 GameMap game1 = new GameMap();
 
                 for (int i = 0; i < 64; i++) {
-                    game1.getListTitle().add(pattern1[i % pattern1.length]);
+                    game1.getListTile().add(pattern1[i % pattern1.length]);
                 }
                 mapCrudRepository.save(game1);
 
@@ -34,7 +34,7 @@ public class DataInitializer {
                 GameMap game2 = new GameMap();
 
                 for (int i = 0; i < 64; i++) {
-                    game2.getListTitle().add(pattern2[i % pattern2.length]);
+                    game2.getListTile().add(pattern2[i % pattern2.length]);
                 }
 
                 mapCrudRepository.save(game2);
