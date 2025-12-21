@@ -43,29 +43,28 @@ export class Grids implements AfterViewInit {
     this.ScoreLimite = this.gameService.calculeScoreLimite(this.ScoreAndTurn[1]);
   }
 
-  // Call this from your HTML when clicking an animal icon: (click)="selectAnimal(i)"
+ 
   public selectAnimal(index: number): void {
-    console.log("1. Animal sélectionné (Index):", index);
+
     this.selectedAnimalIndex = index;
   }
 
   public ngAfterViewInit(): void {
-  // 1. On vérifie si les images sont déjà là (cas rare mais possible)
+  
   if (this.bin.length > 0) {
     this.configureBinder();
   }
 
-  // 2. On s'abonne aux changements : dès que les images apparaissent à l'écran...
+ 
   this.bin.changes.subscribe(() => {
-    // ... on configure le binder sur ces nouvelles images !
+  
     this.configureBinder();
   });
 }
 
-// Nouvelle méthode privée pour nettoyer et configurer
+
 private configureBinder(): void {
-  // Optionnel : Nettoyer les anciens binders pour éviter les doublons si la map change
-  // this.bindings.clean(); 
+  
 
   console.log("Configuration du binder sur " + this.bin.length + " tuiles.");
 
