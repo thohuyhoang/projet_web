@@ -82,8 +82,6 @@ private configureBinder(): void {
     // 2. Ask the browser: "What did I just click?"
     const elementAtPoint = document.elementFromPoint(x, y) as HTMLElement;
     
-    console.log("Coordinates:", x, y);
-    console.log("Element at point:", elementAtPoint);
 
     // 3. Find which tile matches this element
     const index = this.bin.toArray().findIndex(el => 
@@ -110,13 +108,17 @@ private configureBinder(): void {
 
 export class PlaceAnimalCommand extends UndoableCommand {
   public targetTileIndex: number = -1;
+  
+  //Previous
+  private previousTile : string = ""
+  private previousScoreAndTurn :number[]=[]
+  private previousScoreLimit : number = 0 
+  private previousInventory : Map<typeof Animal, number> = new Map();
 
   // Mementos
   private mementoGridValue: string = '';
   private mementoScoreAndTurn: number[] = [];
   private mementoScoreLimit: number = 0;
-  
-  // NEW: Store the entire map state instead of just the type
   private mementoInventory: Map<typeof Animal, number> = new Map();
 
   constructor(private component: Grids, private gameService: GameService) {
@@ -124,19 +126,17 @@ export class PlaceAnimalCommand extends UndoableCommand {
   }
 
   protected execution(): void {
+    
     if (this.targetTileIndex !== -1) {
       const animalImage = this.component.images[this.component.selectedAnimalIndex];
-      
-      // 1. SNAPSHOT: Save the state of the map BEFORE modifying it
-      // We use 'new Map()' to create a fresh copy so changes don't affect the memento
+    
+      //update memento
       this.mementoInventory = new Map(this.component.NumberAnimalsAvailable);
-
-      // Save other states
       this.mementoGridValue = this.component.grids[this.targetTileIndex];
       this.mementoScoreAndTurn = [...this.component.ScoreAndTurn];
       this.mementoScoreLimit = this.component.ScoreLimite;
       
-      // 2. Modify the Inventory
+      //Modify the Inventory
       let numberOfBear = this.component.NumberAnimalsAvailable.get(Bear) || 0;
       let numberOfFox = this.component.NumberAnimalsAvailable.get(Fox) || 0;
       let numberOfFish = this.component.NumberAnimalsAvailable.get(Fish) || 0;
@@ -152,10 +152,8 @@ export class PlaceAnimalCommand extends UndoableCommand {
         this.gameService.updateCurrentScoreAndTurn(Fish, this.targetTileIndex, this.component);
       }
 
-      // 3. Update Grid
+      //Update Grid Score and ScoreLimit
       this.component.grids[this.targetTileIndex] = animalImage;
-
-      // 4. Update Score View
       this.component.ScoreAndTurn = this.gameService.getScoreAndTurn();
       this.component.ScoreLimite = this.gameService.calculeScoreLimite(this.component.ScoreAndTurn[1]);
     }
@@ -164,25 +162,31 @@ export class PlaceAnimalCommand extends UndoableCommand {
   public undo(): void {
     console.log("Undo triggered!");
     if (this.targetTileIndex !== -1) {
-      // 1. Restore Grid Tile
-      this.component.grids[this.targetTileIndex] = this.mementoGridValue;
 
-      // 2. Restore Score and Limit
+      this.previousTile = this.component.grids[this.targetTileIndex]
+      this.previousScoreAndTurn = [...this.component.ScoreAndTurn];
+      this.previousScoreLimit = this.component.ScoreLimite
+      this.previousInventory = new Map(this.component.NumberAnimalsAvailable);
+
+      // Restore Old Logics
+      this.component.grids[this.targetTileIndex] = this.mementoGridValue;
       this.component.ScoreAndTurn = this.mementoScoreAndTurn;
       this.component.ScoreLimite = this.mementoScoreLimit;
-
-      // 3. RESTORE INVENTORY
-      // We restore using a copy of the memento, just to be safe for future redo/undo cycles
       this.component.NumberAnimalsAvailable = new Map(this.mementoInventory);
       
-      // OPTIONAL: If your GameService has internal counters that got messed up,
-      // you might need to force the service to accept these restored values.
-      // e.g., this.gameService.setInternalState(...) 
     }
   }
 
   public redo(): void {
-    this.execution();
+      this.mementoGridValue = this.component.grids[this.targetTileIndex]
+      this.mementoScoreAndTurn = [...this.component.ScoreAndTurn];
+      this.mementoScoreLimit = this.component.ScoreLimite
+      this.mementoInventory = new Map(this.component.NumberAnimalsAvailable);
+
+      this.component.grids[this.targetTileIndex] = this.previousTile
+      this.component.ScoreAndTurn = [...this.previousScoreAndTurn]
+      this.component.ScoreLimite = this.previousScoreLimit;
+      this.component.NumberAnimalsAvailable = new Map(this.previousInventory);
   }
 
   
