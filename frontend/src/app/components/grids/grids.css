@@ -112,3 +112,8 @@ div {
     font-size: 1rem;
     color: #333;
 }
+.active {
+    border-color: red;
+    background-color: rgba(255, 0, 0, 0.1);
+    transform: scale(1.1); /* Make it pop out slightly */
+}

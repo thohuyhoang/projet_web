@@ -15,12 +15,26 @@
     </div>
     
     <div class="deck-container">
-        @for (img of images; track $index) {
-            <div class="animal-card">
-                <span class="count-badge">{{ getAnimalQuantity(img) }}</span>
-                <img [src]="img" #deckImg alt="Animal card" /> 
-            </div>
-        }
-    </div>
+    @for (img of images; track $index) {
+        <div class="animal-card" 
+             (click)="selectAnimal($index)"
+             [class.active]="selectedAnimalIndex === $index">
+             
+            <span class="count-badge">{{ getAnimalQuantity(img) }}</span>
+            <img [src]="img" #deckImg alt="Animal card" /> 
+        </div>
+    }
+</div>
+<div class="controls">
+    <button (click)="bindings.undoHistory.undo()" 
+            >
+        Undo
+    </button>
+
+    <button (click)="bindings.undoHistory.redo()" 
+            >
+        Redo
+    </button>
+</div>
 
 </div>

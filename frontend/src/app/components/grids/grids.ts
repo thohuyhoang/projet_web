@@ -1,123 +1,123 @@
 import { Component, ElementRef, AfterViewInit, ViewChildren, QueryList } from '@angular/core';
 import { GameService } from '../../service/game-service';
 import { Animal } from '../../model/animal';
-import { Bindings, UndoHistoryBase, CommandBase } from 'interacto';
+import { Fox } from '../../model/fox';
 import { Bear } from '../../model/bear';
 import { Fish } from '../../model/fish';
-import { Fox } from '../../model/fox';
+
+import { Bindings, UndoHistoryBase,  UndoableCommand } from 'interacto';
 @Component({
   selector: 'app-grids',
   templateUrl: './grids.html',
   styleUrl: './grids.css'
 })
-export class Grids implements AfterViewInit{
+export class Grids implements AfterViewInit {
   grids: string[] = [];
-  ScoreAndTurn :number[]=[];
-  ScoreLimite : number=0
-  NumberAnimalsAvailable:Map<typeof Animal, number>=new Map();
+  ScoreAndTurn: number[] = [];
+  ScoreLimite: number = 0;
+  NumberAnimalsAvailable: Map<typeof Animal, number> = new Map();
+  
+  // Track which animal is currently selected by the user
+  public selectedAnimalIndex: number = -1;
+
   images = [
     'fox.svg',
     'bear.svg',
     'fish.svg'
   ];
-  constructor(private gameService: GameService, public bindings: Bindings<UndoHistoryBase>) {}
+
+  @ViewChildren('bin')
+  public bin!: QueryList<ElementRef<HTMLImageElement>>;
+
+  constructor(
+    public gameService: GameService, 
+    public bindings: Bindings<UndoHistoryBase>
+  ) {}
 
   ngOnInit() {
     this.gameService.loadMap().then(() => {
       this.grids = this.gameService.getMap();
     });
-    this.ScoreAndTurn=this.gameService.getScoreAndTurn();
-    this.NumberAnimalsAvailable=this.gameService.getNumberOfAnimalsAvailable();
-    this.ScoreLimite=this.gameService.calculeScoreLimite(this.ScoreAndTurn[1])
+    this.ScoreAndTurn = this.gameService.getScoreAndTurn();
+    this.NumberAnimalsAvailable = this.gameService.getNumberOfAnimalsAvailable();
+    this.ScoreLimite = this.gameService.calculeScoreLimite(this.ScoreAndTurn[1]);
   }
 
-  @ViewChildren('bin')
-  public bin!: QueryList<ElementRef<HTMLImageElement>>;
-
-  public mementoX!: string;
-  public mementoY!: string;
-  public mementoCSSPosition!: string;
-  public pic!: HTMLImageElement;
-  public sourceIndex!: number;
-
-  
+  // Call this from your HTML when clicking an animal icon: (click)="selectAnimal(i)"
+  public selectAnimal(index: number): void {
+    console.log("1. Animal sélectionné (Index):", index);
+    this.selectedAnimalIndex = index;
+  }
 
   public ngAfterViewInit(): void {
-
-    this.bindings.dndBinder(true)
-      .on(window.document.body)
-      .toProduce(() => new PlaceAnimalCommand(this,this.gameService)) 
-      .when(i => i.src.target instanceof HTMLImageElement)
-      .first((_, i) => {
-        this.pic = (i.src.target as HTMLImageElement);
-        const filename = this.pic.getAttribute('src'); 
-        this.sourceIndex = this.images.findIndex(img => img === filename);
-        
-        this.mementoX = this.pic.style.left;
-        this.mementoY = this.pic.style.top;
-        this.mementoCSSPosition = this.pic.style.position;
-
-        this.pic.style.position = 'relative';
-        this.pic.style.zIndex = '999';
-        this.pic.style.pointerEvents = 'auto'; 
-      })
-      .then((c, i) => { 
-        this.pic.style.left = `${i.diffClientX}px`;
-        this.pic.style.top = `${i.diffClientY}px`;
-
-        let droppedOnValidTarget = false;
-        
-        this.bin.forEach((tile, j) => {
-          const rect = tile.nativeElement.getBoundingClientRect();
-          
-          if (this.insideRectangle(rect, i.tgt.clientX, i.tgt.clientY)) {
-              droppedOnValidTarget = true;
-              
-              c.targetTileIndex = j;
-          }
-        });
-
-        if (droppedOnValidTarget) { 
-            c.inside = true;
-        } else {
-            c.inside = false;
-            c.targetTileIndex = -1; 
-        }
-      })
-      .ifCannotExecute(() => {
-        this.pic!.style.left = this.mementoX;
-        this.pic!.style.top = this.mementoY;
-        this.pic!.style.position = this.mementoCSSPosition;
-      })
-      .cancel(() => {
-        this.pic!.style.left = this.mementoX;
-        this.pic!.style.top = this.mementoY;
-        this.pic!.style.position = this.mementoCSSPosition;
-      })
-      .preventDefault()
-      .bind();
+  // 1. On vérifie si les images sont déjà là (cas rare mais possible)
+  if (this.bin.length > 0) {
+    this.configureBinder();
   }
 
-  private insideRectangle(rec: DOMRect, x: number, y: number): boolean {
-    return x >= rec.x && y >= rec.y && x <= (rec.x + rec.width) && y <= (rec.y + rec.height);
-  }
+  // 2. On s'abonne aux changements : dès que les images apparaissent à l'écran...
+  this.bin.changes.subscribe(() => {
+    // ... on configure le binder sur ces nouvelles images !
+    this.configureBinder();
+  });
+}
+
+// Nouvelle méthode privée pour nettoyer et configurer
+private configureBinder(): void {
+  // Optionnel : Nettoyer les anciens binders pour éviter les doublons si la map change
+  // this.bindings.clean(); 
+
+  console.log("Configuration du binder sur " + this.bin.length + " tuiles.");
+
+  this.bindings.clickBinder()
+    .on(this.bin.map(e => e.nativeElement))
+    .toProduce(() => new PlaceAnimalCommand(this, this.gameService))
+    .when(() => this.selectedAnimalIndex !== -1)
+    .first((c, i) => {
+    // 1. Get coordinates from the interaction
+    // (Try clientX first, fallback to x if needed)
+    const x = (i as any).clientX || (i as any).x;
+    const y = (i as any).clientY || (i as any).y;
+
+    // 2. Ask the browser: "What did I just click?"
+    const elementAtPoint = document.elementFromPoint(x, y) as HTMLElement;
+    
+    console.log("Coordinates:", x, y);
+    console.log("Element at point:", elementAtPoint);
+
+    // 3. Find which tile matches this element
+    const index = this.bin.toArray().findIndex(el => 
+        // Check if it IS the tile OR if the tile contains what we clicked
+        el.nativeElement === elementAtPoint || el.nativeElement.contains(elementAtPoint)
+    );
+    
+    console.log("Final Index:", index);
+    c.targetTileIndex = index;
+    })  
+    .bind();
+}
 
   public getAnimalQuantity(imageName: string): number {
     const nameToFind = imageName.replace('.svg', '').toLowerCase();
-
     for (const [key, value] of this.NumberAnimalsAvailable) {
       if (key.name.toLowerCase().includes(nameToFind)) {
         return value;
       }
     }
-    return 0; 
+    return 0;
   }
-
 }
 
-export class PlaceAnimalCommand extends CommandBase {
-  public inside: boolean = false;
-  public targetTileIndex: number = -1; 
+export class PlaceAnimalCommand extends UndoableCommand {
+  public targetTileIndex: number = -1;
+
+  // Mementos
+  private mementoGridValue: string = '';
+  private mementoScoreAndTurn: number[] = [];
+  private mementoScoreLimit: number = 0;
+  
+  // NEW: Store the entire map state instead of just the type
+  private mementoInventory: Map<typeof Animal, number> = new Map();
 
   constructor(private component: Grids, private gameService: GameService) {
     super();
@@ -125,64 +125,90 @@ export class PlaceAnimalCommand extends CommandBase {
 
   protected execution(): void {
     if (this.targetTileIndex !== -1) {
-      const animalImage = this.component.images[this.component.sourceIndex];
+      const animalImage = this.component.images[this.component.selectedAnimalIndex];
       
-      let numberOfBear  = this.component.NumberAnimalsAvailable.get(Bear) ||  0;
-      let numberOfFox  = this.component.NumberAnimalsAvailable.get(Fox) || 0
-      let numberOfFish  = this.component.NumberAnimalsAvailable.get(Fish) || 0
-      if(animalImage == 'bear.svg'){
-        this.component.NumberAnimalsAvailable.set(Bear,numberOfBear-1)
-        this.gameService.updateCurrentScoreAndTurn(Bear,this.targetTileIndex,this.component)
-      }if(animalImage == 'fox.svg'){
-        this.component.NumberAnimalsAvailable.set(Fox,numberOfFox-1)
-        this.gameService.updateCurrentScoreAndTurn(Fox,this.targetTileIndex,this.component)
-      }if(animalImage == 'fish.svg'){
-        this.component.NumberAnimalsAvailable.set(Fish,numberOfFish-1)
-        this.gameService.updateCurrentScoreAndTurn(Fish,this.targetTileIndex,this.component)
+      // 1. SNAPSHOT: Save the state of the map BEFORE modifying it
+      // We use 'new Map()' to create a fresh copy so changes don't affect the memento
+      this.mementoInventory = new Map(this.component.NumberAnimalsAvailable);
+
+      // Save other states
+      this.mementoGridValue = this.component.grids[this.targetTileIndex];
+      this.mementoScoreAndTurn = [...this.component.ScoreAndTurn];
+      this.mementoScoreLimit = this.component.ScoreLimite;
+      
+      // 2. Modify the Inventory
+      let numberOfBear = this.component.NumberAnimalsAvailable.get(Bear) || 0;
+      let numberOfFox = this.component.NumberAnimalsAvailable.get(Fox) || 0;
+      let numberOfFish = this.component.NumberAnimalsAvailable.get(Fish) || 0;
+
+      if (animalImage === 'bear.svg') {
+        this.component.NumberAnimalsAvailable.set(Bear, numberOfBear - 1);
+        this.gameService.updateCurrentScoreAndTurn(Bear, this.targetTileIndex, this.component);
+      } else if (animalImage === 'fox.svg') {
+        this.component.NumberAnimalsAvailable.set(Fox, numberOfFox - 1);
+        this.gameService.updateCurrentScoreAndTurn(Fox, this.targetTileIndex, this.component);
+      } else if (animalImage === 'fish.svg') {
+        this.component.NumberAnimalsAvailable.set(Fish, numberOfFish - 1);
+        this.gameService.updateCurrentScoreAndTurn(Fish, this.targetTileIndex, this.component);
       }
 
+      // 3. Update Grid
       this.component.grids[this.targetTileIndex] = animalImage;
-      
-      //update score, turn and score limit
-      this.component.ScoreAndTurn=this.gameService.getScoreAndTurn();
-      this.component.ScoreLimite=this.gameService.calculeScoreLimite(this.component.ScoreAndTurn[1])
-      
-      const pic = this.component.pic;
-      
-      if (pic) {
-          pic.style.left = this.component.mementoX;
-          pic.style.top = this.component.mementoY;
-          pic.style.position = this.component.mementoCSSPosition;
-          
-      }
-      
+
+      // 4. Update Score View
+      this.component.ScoreAndTurn = this.gameService.getScoreAndTurn();
+      this.component.ScoreLimite = this.gameService.calculeScoreLimite(this.component.ScoreAndTurn[1]);
     }
   }
 
+  public undo(): void {
+    console.log("Undo triggered!");
+    if (this.targetTileIndex !== -1) {
+      // 1. Restore Grid Tile
+      this.component.grids[this.targetTileIndex] = this.mementoGridValue;
+
+      // 2. Restore Score and Limit
+      this.component.ScoreAndTurn = this.mementoScoreAndTurn;
+      this.component.ScoreLimite = this.mementoScoreLimit;
+
+      // 3. RESTORE INVENTORY
+      // We restore using a copy of the memento, just to be safe for future redo/undo cycles
+      this.component.NumberAnimalsAvailable = new Map(this.mementoInventory);
+      
+      // OPTIONAL: If your GameService has internal counters that got messed up,
+      // you might need to force the service to accept these restored values.
+      // e.g., this.gameService.setInternalState(...) 
+    }
+  }
+
+  public redo(): void {
+    this.execution();
+  }
+
+  
   public override canExecute(): boolean {
-    if (!this.inside || this.targetTileIndex === -1) {
+    // (Same validation logic as before)
+    if (this.targetTileIndex === -1 || this.component.selectedAnimalIndex === -1) {
       return false;
     }
-
-    const animalImage = this.component.images[this.component.sourceIndex];
-    let tileImage = this.component.grids[this.targetTileIndex]
+    const animalImage = this.component.images[this.component.selectedAnimalIndex];
+    const tileImage = this.component.grids[this.targetTileIndex];
     let availableCount = 0;
 
     if (animalImage === 'bear.svg') {
-      if(tileImage!=='plain.svg'&&tileImage!=='tree.svg'){
-        return false;
-      }
+      if (tileImage !== 'plain.svg' && tileImage !== 'tree.svg') return false;
       availableCount = this.component.NumberAnimalsAvailable.get(Bear) || 0;
     } else if (animalImage === 'fox.svg') {
-      if(tileImage!=='plain.svg'&&tileImage!=='tree.svg'){
-        return false;
-      }
+      if (tileImage !== 'plain.svg' && tileImage !== 'tree.svg') return false;
       availableCount = this.component.NumberAnimalsAvailable.get(Fox) || 0;
     } else if (animalImage === 'fish.svg') {
-      if(tileImage!=='water.svg'){
-        return false;
-      }
+      if (tileImage !== 'water.svg') return false;
       availableCount = this.component.NumberAnimalsAvailable.get(Fish) || 0;
+    }
+
+    // Check if target tile is occupied
+    if (tileImage === 'bear.svg' || tileImage === 'fox.svg' || tileImage === 'fish.svg') {
+      return false;
     }
 
     return availableCount > 0;
