@@ -3,13 +3,13 @@
 
   <div class="selection-box">
     
-    <button class="menu-item" (click)="startRandomGame()">
+    <button class="menu-item" (click)="startRandomGame(nameInput.value)">
       <span>Generate a random map</span>
       <span class="circle-indicator"></span>
     </button>
 
     @for (map of maps; track map.id) {
-      <button class="menu-item" (click)="startGame(map.id)">
+      <button class="menu-item" (click)="startGame(nameInput.value,map.id)">
         <span>Play with '{{ map.nameOfMap }}'</span>
         <span class="circle-indicator"></span>
       </button>
@@ -20,6 +20,6 @@
 
   <div class="player-input-group">
     <label for="player-name">Player name</label>
-    <input type="text" id="player-name" placeholder="">
+    <input type="text" id="player-name" placeholder="" #nameInput>
   </div>
 </main>

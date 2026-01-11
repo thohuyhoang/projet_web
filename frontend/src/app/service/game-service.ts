@@ -21,6 +21,12 @@ export class GameService {
   constructor(private http: HttpClient){
     this.game =new Game("map1");
   }
+  public getNamePlayer():string {
+    return this.game.getNamePlayer();
+  }
+  public setNamePlayer(name:string):void{
+    this.game.setNamePlayer(name);
+  }
   public getMapList(): Promise<GameMapDTO[]> {
   console.log("testgetmaplist")
   return lastValueFrom(

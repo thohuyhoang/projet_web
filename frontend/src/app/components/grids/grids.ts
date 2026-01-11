@@ -12,6 +12,7 @@ import { Bindings, UndoHistoryBase,  UndoableCommand } from 'interacto';
   styleUrl: './grids.css'
 })
 export class Grids implements AfterViewInit {
+  namePlayer: string = "";
   grids: string[] = [];
   ScoreAndTurn: number[] = [];
   ScoreLimite: number = 0;
@@ -35,6 +36,17 @@ export class Grids implements AfterViewInit {
   ) {}
 
   ngOnInit() {
+    if (this.gameService.getNamePlayer()===""){
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      let result = '';
+
+      for (let i = 0; i < 10; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      this.namePlayer=result
+    }else{
+      this.namePlayer = this.gameService.getNamePlayer(); 
+    }
     this.grids = this.gameService.getMap();
     this.ScoreAndTurn = this.gameService.getScoreAndTurn();
     this.NumberAnimalsAvailable = this.gameService.getNumberOfAnimalsAvailable();

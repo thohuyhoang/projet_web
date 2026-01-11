@@ -22,13 +22,15 @@ export class Menu {
     this.maps = await this.gameService.getMapList();
   }
 
-  async startGame(nb_map :number) {
+  async startGame(name: string, nb_map :number) {
+    await this.gameService.setNamePlayer(name);
     await this.gameService.loadMap(nb_map);
     await this.router.navigate(['/grids']);
   }
 
 
-  async startRandomGame() {
+  async startRandomGame(name: string) {
+    await this.gameService.setNamePlayer(name);
     await this.gameService.loadRandomMap();
     await this.router.navigate(['/grids']);
   }

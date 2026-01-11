@@ -1,11 +1,19 @@
 import { GameMap } from "./game-map";
 import { ScoreAndTurn } from "./score-and-turn";
 export class Game {
+    private namePlayer : string
     private currentMap: GameMap
     private currentScoreAndTurn :ScoreAndTurn
     constructor(s:string){
+        this.namePlayer ="";
         this.currentMap=new GameMap(s);
         this.currentScoreAndTurn=new ScoreAndTurn(0,1);
+    }
+    public setNamePlayer(name: string) : void{
+        this.namePlayer = name;
+    }
+    public getNamePlayer() : string{
+        return this.namePlayer
     }
     public getCurrentMap(): GameMap{
         return this.currentMap;
