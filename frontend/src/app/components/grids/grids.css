@@ -117,3 +117,25 @@ div {
     background-color: rgba(255, 0, 0, 0.1);
     transform: scale(1.1); /* Make it pop out slightly */
 }
+
+.undo-redo-container {
+  position: fixed;
+  bottom: 30px;
+  right: 200px;
+  display: flex;
+  gap: 8px;
+  z-index: 1000;
+}
+
+.undo-redo-container button {
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 6px;
+  cursor: pointer;
+}
+.undo-redo-container button img {
+  width: 30px;   /* shrink icon */
+  height: 30px;
+  display: block;
+}

@@ -7,7 +7,6 @@ export class GameMap {
     private nbAnimalsPlaced : number;
     private nbAnimalsAvailable : Map<typeof Animal,number>;
     private listTile : string[];
-    private listFakeTile :string[];
     //private nbPlainAndWaterTitle : number;
     constructor(name : string){
         this.nameOfMap = name;
@@ -17,23 +16,8 @@ export class GameMap {
         this.nbAnimalsAvailable.set(Bear,1)
         this.nbAnimalsAvailable.set(Fish,0)
         //this.nbPlainAndWaterTitle
-        const total = 64;
-        const treeCount = 8;
-        const waterCount = 10;
         this.listTile =[];
-        this.listFakeTile = Array(total).fill('plain.svg');
-
-        // Ajout aléatoire des arbres
-        for (let i = 0; i < treeCount; i++) {
-        let idx = Math.floor(Math.random() * total);
-        this.listFakeTile[idx] = 'tree.svg';
-        }
-
-        // Ajout aléatoire des cases d’eau
-        for (let i = 0; i < waterCount; i++) {
-        let idx = Math.floor(Math.random() * total);
-        this.listFakeTile[idx] = 'water.svg';
-        }
+    
     }
 
     public getNameOfName() :string {
@@ -69,8 +53,25 @@ export class GameMap {
     //     this.listTile[position] = animal;
     
     // }
-    public getListFakeTitle(): string[]{
-        return this.listFakeTile;
+    public setRandomTitle(): void{
+        const total = 64;
+        const treeCount = 8;
+        const waterCount = 10;
+        let listFakeTile :string[]= []
+        listFakeTile = Array(total).fill('plain.svg');
+
+        // Ajout aléatoire des arbres
+        for (let i = 0; i < treeCount; i++) {
+        let idx = Math.floor(Math.random() * total);
+        listFakeTile[idx] = 'tree.svg';
+        }
+
+        // Ajout aléatoire des cases d’eau
+        for (let i = 0; i < waterCount; i++) {
+        let idx = Math.floor(Math.random() * total);
+        listFakeTile[idx] = 'water.svg';
+        }
+        this.listTile =listFakeTile;
     }
     public setListTitle(list:string[]): void{
         this.listTile = list

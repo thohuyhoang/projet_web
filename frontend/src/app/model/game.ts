@@ -19,4 +19,10 @@ export class Game {
     public updateCurrentTurn():void{
         this.currentScoreAndTurn.addCurrentTurn();
     }
+    public setCurrentScore(s:number):void{
+        this.currentScoreAndTurn.setScore(s)
+    }
+    public setCurrentTurn(t:number):void{
+        this.currentScoreAndTurn.setTurn(t)
+    }
 }

@@ -21,15 +21,43 @@ export class GameService {
   constructor(private http: HttpClient){
     this.game =new Game("map1");
   }
-  public loadMap(): Promise<void> {
+  public getMapList(): Promise<GameMapDTO[]> {
+  console.log("testgetmaplist")
   return lastValueFrom(
-    this.http.get<GameMapDTO>('api/game/map/1')
-  ).then(data => {
-    this.game.getCurrentMap().setNameOfMap(data.nameOfMap);
-    this.game.getCurrentMap().setListTitle(data.listTile);
-    console.log(data.listTile);
-  });
+    this.http.get<GameMapDTO[]>('api/game/map/mapList')
+  );
 }
+  public loadMap(nb_map : number): Promise<void> {
+    return lastValueFrom(
+      this.http.get<GameMapDTO>(`api/game/map/${nb_map}`)
+    ).then(data => {
+      this.game.getCurrentMap().setNameOfMap(data.nameOfMap);
+      this.game.getCurrentMap().setListTitle(data.listTile);
+      console.log(data.listTile);
+    });
+  }
+  public loadRandomMap(): void {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+
+    for (let i = 0; i < 10; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    this.game.getCurrentMap().setNameOfMap(result);
+    this.game.getCurrentMap().setRandomTitle();
+    this.http.post<GameMapDTO>('api/game/map', {
+    id: 1,
+    nameOfMap: this.game.getCurrentMap().getNameOfName(),
+    listTile: this.game.getCurrentMap().getListTile(),
+  }).subscribe({
+    next: res => {
+      console.log('Map saved', res);
+    },
+    error: err => {
+      console.error('HTTP error', err);
+    }
+  });
+  }
 
   public getMap():string[]{
     return this.game.getCurrentMap().getListTile()
@@ -135,4 +163,16 @@ export class GameService {
   
     //console.log(this.game.getCurrentScoreAndTurn()[0], " ",this.game.getCurrentScoreAndTurn()[1] )
   }
+
+  public setScoreAndTurn(score: number, turn: number): void {
+
+    this.game.setCurrentScore(score); 
+    this.game.setCurrentTurn(turn);
+  }
+
+  // public setAnimalsAvailable(inventory: Map<typeof Animal, number>): void {
+  
+  //   const newInventory = new Map(inventory);
+  //   this.game.getCurrentMap().setAnimalsAvailable(newInventory);
+  // }
 }

@@ -35,9 +35,7 @@ export class Grids implements AfterViewInit {
   ) {}
 
   ngOnInit() {
-    this.gameService.loadMap().then(() => {
-      this.grids = this.gameService.getMap();
-    });
+    this.grids = this.gameService.getMap();
     this.ScoreAndTurn = this.gameService.getScoreAndTurn();
     this.NumberAnimalsAvailable = this.gameService.getNumberOfAnimalsAvailable();
     this.ScoreLimite = this.gameService.calculeScoreLimite(this.ScoreAndTurn[1]);
@@ -107,12 +105,10 @@ private configureBinder(): void {
 
 export class PlaceAnimalCommand extends UndoableCommand {
   public targetTileIndex: number = -1;
+
+  //
+  private readonly frozenAnimalIndex: number = -1;
   
-  //Previous
-  private previousTile : string = ""
-  private previousScoreAndTurn :number[]=[]
-  private previousScoreLimit : number = 0 
-  private previousInventory : Map<typeof Animal, number> = new Map();
 
   // Mementos
   private mementoGridValue: string = '';
@@ -122,12 +118,13 @@ export class PlaceAnimalCommand extends UndoableCommand {
 
   constructor(private component: Grids, private gameService: GameService) {
     super();
+    this.frozenAnimalIndex = this.component.selectedAnimalIndex;
   }
 
   protected execution(): void {
     
     if (this.targetTileIndex !== -1) {
-      const animalImage = this.component.images[this.component.selectedAnimalIndex];
+      const animalImage = this.component.images[this.frozenAnimalIndex];
     
       //update memento
       this.mementoInventory = new Map(this.component.NumberAnimalsAvailable);
@@ -155,6 +152,10 @@ export class PlaceAnimalCommand extends UndoableCommand {
       this.component.grids[this.targetTileIndex] = animalImage;
       this.component.ScoreAndTurn = this.gameService.getScoreAndTurn();
       this.component.ScoreLimite = this.gameService.calculeScoreLimite(this.component.ScoreAndTurn[1]);
+
+      
+    
+    
     }
   }
 
@@ -162,10 +163,7 @@ export class PlaceAnimalCommand extends UndoableCommand {
     console.log("Undo triggered!");
     if (this.targetTileIndex !== -1) {
 
-      this.previousTile = this.component.grids[this.targetTileIndex]
-      this.previousScoreAndTurn = [...this.component.ScoreAndTurn];
-      this.previousScoreLimit = this.component.ScoreLimite
-      this.previousInventory = new Map(this.component.NumberAnimalsAvailable);
+      
 
       // Restore Old Logics
       this.component.grids[this.targetTileIndex] = this.mementoGridValue;
@@ -173,19 +171,15 @@ export class PlaceAnimalCommand extends UndoableCommand {
       this.component.ScoreLimite = this.mementoScoreLimit;
       this.component.NumberAnimalsAvailable = new Map(this.mementoInventory);
       
+      // Restore Service Logic
+      this.gameService.setScoreAndTurn(this.mementoScoreAndTurn[0], this.mementoScoreAndTurn[1]);
+  
     }
   }
 
   public redo(): void {
-      this.mementoGridValue = this.component.grids[this.targetTileIndex]
-      this.mementoScoreAndTurn = [...this.component.ScoreAndTurn];
-      this.mementoScoreLimit = this.component.ScoreLimite
-      this.mementoInventory = new Map(this.component.NumberAnimalsAvailable);
-
-      this.component.grids[this.targetTileIndex] = this.previousTile
-      this.component.ScoreAndTurn = [...this.previousScoreAndTurn]
-      this.component.ScoreLimite = this.previousScoreLimit;
-      this.component.NumberAnimalsAvailable = new Map(this.previousInventory);
+      
+      this.execution();
   }
 
   

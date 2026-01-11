@@ -1,0 +1,25 @@
+<main class="game-menu">
+  <h3>Select a map to Play with:</h3>
+
+  <div class="selection-box">
+    
+    <button class="menu-item" (click)="startRandomGame()">
+      <span>Generate a random map</span>
+      <span class="circle-indicator"></span>
+    </button>
+
+    @for (map of maps; track map.id) {
+      <button class="menu-item" (click)="startGame(map.id)">
+        <span>Play with '{{ map.nameOfMap }}'</span>
+        <span class="circle-indicator"></span>
+      </button>
+    }
+  </div>
+
+  <p class="helper-text">Click on a map item to launch the game with.</p>
+
+  <div class="player-input-group">
+    <label for="player-name">Player name</label>
+    <input type="text" id="player-name" placeholder="">
+  </div>
+</main>

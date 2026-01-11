@@ -25,16 +25,15 @@
         </div>
     }
 </div>
-<div class="controls">
-    <button (click)="bindings.undoHistory.undo()" 
-            >
-        Undo
-    </button>
+<div class="undo-redo-container">
+  <button (click)="bindings.undoHistory.undo()">
+    <img src="undo.png" alt="Undo">
+  </button>
 
-    <button (click)="bindings.undoHistory.redo()" 
-            >
-        Redo
-    </button>
+  <button (click)="bindings.undoHistory.redo()">
+    <img src="redo.png" alt="Redo">
+  </button>
 </div>
+
 
 </div>
