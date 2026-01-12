@@ -7,7 +7,6 @@ import { Fish } from '../model/fish';
 import { lastValueFrom } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Terrain } from "../model/terrain";
-//import { GameMap } from '../model/game-map';
 import { GameMapDTO } from '../model/game-map-dto';
 import { Grids } from '../components/grids/grids';
 import { Plain } from '../model/plain';
@@ -175,10 +174,11 @@ export class GameService {
     this.game.setCurrentScore(score); 
     this.game.setCurrentTurn(turn);
   }
-
-  // public setAnimalsAvailable(inventory: Map<typeof Animal, number>): void {
-  
-  //   const newInventory = new Map(inventory);
-  //   this.game.getCurrentMap().setAnimalsAvailable(newInventory);
-  // }
+  public getNameOfMap(): string{
+    return this.game.getCurrentMap().getNameOfName()
+  }
+  public reset(){
+    this.game.getCurrentObjectScoreAndTurn().reset()
+    this.game.getCurrentMap().reset()
+  }
 }

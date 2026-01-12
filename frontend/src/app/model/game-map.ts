@@ -15,9 +15,17 @@ export class GameMap {
         this.nbAnimalsAvailable.set(Fox,0)
         this.nbAnimalsAvailable.set(Bear,1)
         this.nbAnimalsAvailable.set(Fish,0)
-        //this.nbPlainAndWaterTitle
         this.listTile =[];
-    
+
+    }
+    public reset():void{
+        this.nameOfMap = "";
+        this.nbAnimalsPlaced = 0;
+        this.nbAnimalsAvailable = new Map()
+        this.nbAnimalsAvailable.set(Fox,0)
+        this.nbAnimalsAvailable.set(Bear,1)
+        this.nbAnimalsAvailable.set(Fish,0)
+        this.listTile =[];
     }
 
     public getNameOfName() :string {
@@ -32,27 +40,6 @@ export class GameMap {
         return this.nbAnimalsAvailable;
     }
 
-    // public putAnAnimalInMap(animal: Animal, position: number){
-    //     // if (animal instanceof Bear){
-    //     //     var n =this.nbAnimalsAvailable.get(Bear)!;
-    //     //     this.nbAnimalsAvailable.set(Bear,n--);
-    //     //     this.listTile[position] = animal;
-    //     // }
-    //     // if (animal instanceof Fox){
-    //     //     var n =this.nbAnimalsAvailable.get(Fox)!;
-    //     //     this.nbAnimalsAvailable.set(Fox,n--);
-    //     //     this.listTile[position] = animal;
-    //     // }
-    //     // if (animal instanceof Fish){
-    //     //     var n =this.nbAnimalsAvailable.get(Fish)!;
-    //     //     this.nbAnimalsAvailable.set(Fish,n--);
-    //     //     this.listTile[position] = animal;
-    //     // }
-    //     var n =this.nbAnimalsAvailable.get(animal.constructor as typeof Animal)!;
-    //     this.nbAnimalsAvailable.set(animal.constructor as typeof Animal,n--);
-    //     this.listTile[position] = animal;
-    
-    // }
     public setRandomTitle(): void{
         const total = 64;
         const treeCount = 8;

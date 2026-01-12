@@ -5,6 +5,10 @@ export class ScoreAndTurn {
         this.score=s;
         this.currentTurn=c;
     }
+    public reset() :void{
+        this.score = 0;
+        this.currentTurn = 1;
+    } 
     public getScore():number{
         return this.score;
     }

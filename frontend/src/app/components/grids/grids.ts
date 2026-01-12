@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { Component, ElementRef, AfterViewInit, ViewChildren, QueryList } from '@angular/core';
 import { GameService } from '../../service/game-service';
 import { Animal } from '../../model/animal';
@@ -12,11 +13,14 @@ import { Bindings, UndoHistoryBase,  UndoableCommand } from 'interacto';
   styleUrl: './grids.css'
 })
 export class Grids implements AfterViewInit {
+  public isGameOver: boolean = false;
+  nameMap:string =""
   namePlayer: string = "";
   grids: string[] = [];
   ScoreAndTurn: number[] = [];
   ScoreLimite: number = 0;
   NumberAnimalsAvailable: Map<typeof Animal, number> = new Map();
+  finalScore : number = 0
   
   // Track which animal is currently selected by the user
   public selectedAnimalIndex: number = -1;
@@ -32,7 +36,8 @@ export class Grids implements AfterViewInit {
 
   constructor(
     public gameService: GameService, 
-    public bindings: Bindings<UndoHistoryBase>
+    public bindings: Bindings<UndoHistoryBase>,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -47,6 +52,7 @@ export class Grids implements AfterViewInit {
     }else{
       this.namePlayer = this.gameService.getNamePlayer(); 
     }
+    this.nameMap = this.gameService.getNameOfMap()
     this.grids = this.gameService.getMap();
     this.ScoreAndTurn = this.gameService.getScoreAndTurn();
     this.NumberAnimalsAvailable = this.gameService.getNumberOfAnimalsAvailable();
@@ -113,6 +119,47 @@ private configureBinder(): void {
     }
     return 0;
   }
+  //end game mecanism
+  private triggerGameOver(): void {
+    this.isGameOver = true;
+    this.selectedAnimalIndex = -1; // Deselect any animal
+    this.finalScore = this.ScoreAndTurn[0]
+    this.gameService.reset();
+    this.grids = this.gameService.getMap();
+    this.ScoreAndTurn = this.gameService.getScoreAndTurn();
+    this.NumberAnimalsAvailable = this.gameService.getNumberOfAnimalsAvailable();
+    this.ScoreLimite = this.gameService.calculeScoreLimite(this.ScoreAndTurn[1]);
+    this.NumberAnimalsAvailable.set(Fox,0)
+    this.NumberAnimalsAvailable.set(Bear,1)
+    this.NumberAnimalsAvailable.set(Fish,0)
+    console.log("GAME OVER. Final Score:", this.ScoreAndTurn[0]); 
+  }
+  public manualEndGame(): void {
+    if (!this.isGameOver) {
+      console.log("Player decided to end the game.");
+      this.triggerGameOver();
+    }
+  }
+  public checkEndGameConditions(): void {
+    let totalAnimalsLeft = 0;
+    for (let count of this.NumberAnimalsAvailable.values()) {
+      totalAnimalsLeft += count;
+    }
+    const hasFreeTile = this.grids.some(tile => 
+      tile.includes('plain.svg') || tile.includes('tree.svg') || tile.includes('water.svg')
+    );
+
+    if (totalAnimalsLeft === 0 || !hasFreeTile) {
+      this.triggerGameOver();
+    } else {
+      this.isGameOver = false;
+    }
+  }
+
+  async goBackToMenu() {
+    await this.router.navigate(['/menu']);
+  }
+
 }
 
 export class PlaceAnimalCommand extends UndoableCommand {
@@ -166,12 +213,16 @@ export class PlaceAnimalCommand extends UndoableCommand {
       this.component.ScoreLimite = this.gameService.calculeScoreLimite(this.component.ScoreAndTurn[1]);
 
       
-    
+    // After placing the animal, check if the game should end
+    this.component.checkEndGameConditions();
     
     }
   }
 
   public undo(): void {
+    if (this.component.isGameOver){
+      return;
+    }
     console.log("Undo triggered!");
     if (this.targetTileIndex !== -1) {
 
@@ -190,13 +241,18 @@ export class PlaceAnimalCommand extends UndoableCommand {
   }
 
   public redo(): void {
-      
-      this.execution();
+    if (this.component.isGameOver){
+      return;
+    }
+    this.execution();
   }
 
   
   public override canExecute(): boolean {
-    // (Same validation logic as before)
+    //Is the game already over?
+    if (this.component.isGameOver) {
+      return false;
+    }
     if (this.targetTileIndex === -1 || this.component.selectedAnimalIndex === -1) {
       return false;
     }

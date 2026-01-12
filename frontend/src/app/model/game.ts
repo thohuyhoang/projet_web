@@ -18,6 +18,9 @@ export class Game {
     public getCurrentMap(): GameMap{
         return this.currentMap;
     }
+    public getCurrentObjectScoreAndTurn() : ScoreAndTurn {
+        return this.currentScoreAndTurn
+    }
     public getCurrentScoreAndTurn(): number[]{
         return [this.currentScoreAndTurn.getScore(),this.currentScoreAndTurn.getCurrentTurn()];
     }

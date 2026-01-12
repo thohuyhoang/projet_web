@@ -14,8 +14,9 @@
         }
     </div>
     
-    <div>
-      {{namePlayer}}
+    <div class = "player-and-map-name-display">
+      Current map : {{nameMap}} <br>
+      Player : {{namePlayer}}
     </div>
     
     <div class="deck-container">
@@ -38,6 +39,24 @@
     <img src="redo.png" alt="Redo">
   </button>
 </div>
+
+<div class="end-game-btn">
+  <button 
+    (click)="manualEndGame()" 
+    [disabled]="isGameOver">
+    Finish Game
+  </button>
+</div>
+
+@if (isGameOver) {
+  <div class="game-over-banner">
+    <h2>Game Over!</h2>
+    <p>Final Score: {{ finalScore }}</p>
+    <button (click)="goBackToMenu()">
+      <span>Back to Menu</span>
+    </button>
+  </div>
+}
 
 
 </div>
