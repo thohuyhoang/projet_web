@@ -1,4 +1,4 @@
 package game.controller.dto;
 
-public class GameMapDto {
+public record GameMapDTO(long id,String nameOfMap) {
 }

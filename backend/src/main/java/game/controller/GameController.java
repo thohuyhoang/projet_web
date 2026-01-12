@@ -1,5 +1,6 @@
 package game.controller;
 
+import game.controller.dto.GameMapDTO;
 import game.model.GameMap;
 import game.service.MapService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +34,7 @@ public class GameController {
     }
 
     @GetMapping(path="map/mapList",produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<String> getMapList(){
+    public List<GameMapDTO> getMapList(){
         return mapService.showAllMaps();
     }
 }

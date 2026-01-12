@@ -1,5 +1,6 @@
 package game.service;
 
+import game.controller.dto.GameMapDTO;
 import game.model.GameMap;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,15 +34,18 @@ public class MapService {
 
     }
 
-    public List<String> showAllMaps(){
-        Iterable<GameMap> g;
-        g= mapCrudRepository.findAll();
-        List<String> l= new ArrayList<>();
-        for (GameMap gameMap : g){
-            l.add(gameMap.getNameOfMap());
-        }
-        return l;
+    public List<GameMapDTO> showAllMaps() {
+        Iterable<GameMap> maps = mapCrudRepository.findAll();
+        List<GameMapDTO> result = new ArrayList<>();
 
+        for (GameMap gameMap : maps) {
+            result.add(new GameMapDTO(
+                    gameMap.getId(),
+                    gameMap.getNameOfMap()
+            ));
+        }
+
+        return result;
     }
 
 }
