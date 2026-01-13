@@ -28,44 +28,42 @@ div {
         opacity: 0.5; 
     } 
     .info-panel {
-  position: absolute; /* Floats above the map */
-  top: 100px;          /* Distance from top */
-  left: 100px;         /* Distance from left */
-  z-index: 10;        /* Ensures it is ABOVE the tiles */
-
-  /* Shape and Size */
+  position: absolute; 
+  top: 100px;          
+  left: 100px;         
+  z-index: 10;        
+ 
   width: 120px;
   height: 120px;
-  border-radius: 50%; /* Makes it a perfect circle */
+  border-radius: 50%; 
   
-  /* Visual Style */
-  background-color: #f0f0f0; /* Light grey background */
-  border: 6px solid #d3d3d3; /* The grey ring border */
-  box-shadow: 2px 2px 5px rgba(0,0,0,0.2); /* Drop shadow */
+  
+  background-color: #f0f0f0; 
+  border: 6px solid #d3d3d3;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.2); 
 
-  /* Text Alignment */
+  
   display: flex;
-  flex-direction: column; /* Stack Score and Turn vertically */
+  flex-direction: column; 
   justify-content: center;
   align-items: center;
   text-align: center;
   
   
 }
-/*La liste des animaux */
-/* 1. Le rectangle conteneur (le fond gris clair) */
+
 .deck-container {
-    position: fixed; /* Fixe en bas de l'écran */
-    bottom: 30px;    /* Marge du bas */
-    left: 15%;       /* Centrage horizontal : étape 1 */
-    transform: translateX(-50%); /* Centrage horizontal : étape 2 */
+    position: fixed; 
+    bottom: 30px;    
+    left: 15%;      
+    transform: translateX(-50%); 
     
-    /* Style visuel */
-    background-color: rgba(255, 255, 255, 0.8); /* Blanc semi-transparent */
-    backdrop-filter: blur(5px); /* Effet de flou (optionnel, moderne) */
+    
+    background-color: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(5px); 
     padding: 15px 25px;
-    border-radius: 20px; /* Coins très arrondis */
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2); /* Ombre douce */
+    border-radius: 20px; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
     
     
     display: flex;
@@ -73,37 +71,37 @@ div {
     z-index: 100; 
 }
 
-/* 2. La carte individuelle */
+
 .animal-card {
-    position: relative; /* Important pour placer le chiffre */
-    width: 80px;  /* Ajustez selon la taille voulue */
+    position: relative; 
+    width: 80px; 
     height: 80px;
-    background-color: #f0f0f0; /* Fond de la petite carte */
+    background-color: #f0f0f0;
     border-radius: 12px;
     cursor: pointer;
-    transition: transform 0.2s; /* Animation au survol */
+    transition: transform 0.2s; 
     
-    /* Centrer l'image dans la carte */
+  
     display: flex;
     justify-content: center;
     align-items: center;
     border: 2px solid transparent;
 }
 
-/* Effet au survol */
+
 .animal-card:hover {
-    transform: translateY(-5px); /* La carte monte un peu */
+    transform: translateY(-5px); 
     border-color: #ccc;
 }
 
-/* 3. L'image à l'intérieur */
+
 .animal-card img {
-    width: 80%; /* L'image prend 80% de la carte */
+    width: 80%; 
     height: auto;
     object-fit: contain;
 }
 
-/* 4. Le chiffre (Compteur) en haut à droite */
+
 .count-badge {
     position: absolute;
     top: 5px;
@@ -115,7 +113,7 @@ div {
 .active {
     border-color: red;
     background-color: rgba(255, 0, 0, 0.1);
-    transform: scale(1.1); /* Make it pop out slightly */
+    transform: scale(1.1); 
 }
 
 .undo-redo-container {
@@ -135,7 +133,7 @@ div {
   cursor: pointer;
 }
 .undo-redo-container button img {
-  width: 30px;   /* shrink icon */
+  width: 30px;   
   height: 30px;
   display: block;
 }
@@ -166,7 +164,7 @@ div {
   left: 50%;
   transform: translate(-50%, -50%); 
   
-  /* Visual styling */
+  
   background-color: rgba(255, 255, 255, 0.95);
   padding: 2rem;
   border: 3px solid black;
