@@ -14,10 +14,10 @@ cd backend/
 mvn spring-boot:run
 ```
 Then
-- Run Front-End :
+- Install Node.js :
 ```
 cd frontend/
-# Télécharger et installer nvm :
+# Télécharger et installer Node.js :
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh |
 bash
 # au lieu de redémarrer le shell
@@ -30,13 +30,15 @@ node -v
 npm -v 
 
 ```
-- Run application
+- Run Front-End 
 ```
+cd frontend/
 npm start
 ```
 or
 ```
+cd frontend/
 ng serve
 ```
 
-open : http://localhost:4200
+open app : http://localhost:4200
